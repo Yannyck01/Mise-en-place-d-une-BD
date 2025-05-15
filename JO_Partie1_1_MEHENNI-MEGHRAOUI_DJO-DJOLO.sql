@@ -156,7 +156,7 @@ WHERE dateNais = (
 SELECT COUNT(p.numpers) AS nbPers, pa.nomfr AS pays
 FROM PERSONNE p
 RIGHT JOIN PAYS pa ON p.cdPays = pa.cdPays
-WHERE pa.continent = 'OCEANIE' AND pa.nomfr LIKE '%A%' AND pa.nomfr LIKE '%E'
+WHERE lower(pa.continent) = 'océanie' AND UPPER(pa.nomfr) LIKE '%A%E'
 GROUP BY pa.nomfr;
 
             
