@@ -416,3 +416,125 @@ INSERT INTO ACHAT (NUMPERS, CDSITE, NUMEPR, DATEACHAT, NBBIL, NBBILTR, MODEREGLT
 SELECT 1003, e.cdSite, e.numEpr, SYSDATE - 200, 1, 0, 'CB'
 FROM EPREUVE e
 WHERE e.cdSite = 'MRS';
+
+
+/**EXTRACTION DE LA BASE**/
+
+/**R1, 3 lignes affichées**/
+SELECT DISTINCT pnompers||' '||nompers AS pers, UPPER(nomfr)AS pays
+FROM PERSONNE p JOIN PAYS py ON p.cdpays = py.cdpays 
+JOIN ACHAT ach ON p.numpers = ach.numpers JOIN EPREUVE ep ON ach.numepr = ep.numepr
+JOIN SITE st ON ep.cdsite = st.cdsite
+WHERE cddpt  NOT LIKE '%75%';
+
+/**R2, 0 lignes affichées**/
+SELECT NOMEPR, LIBPANIER, NOMSITE, ach.NBBIL, 
+    ach.NBBILTR, 
+    ep.TARIF,
+    ep.TARIFR,
+    (NBBIL * ep.tarif) AS recette, TYPEEPR
+FROM EPREUVE ep JOIN PANIER pa ON ep.cdpanier = pa.cdpanier 
+JOIN ACHAT ach ON ep.numepr = ach.numepr
+JOIN SITE st ON ep.cdsite = st.cdsite
+WHERE pa.LIBPANIER LIKE '%final%' AND ep.TYPEEPR IN ('ATH','HATH') 
+AND st.NOMSITE LIKE '%ARENA%'
+ORDER BY pa.LIBPANIER;
+
+/**R3, 50 lignes**/
+SELECT libtpsite, nomsite, dp.libdiscipfr
+FROM TYPESITE tp JOIN SITE st ON tp.numtpsite = st.numtpsite
+LEFT JOIN EPREUVE ep ON ep.cdSite = st.cdSite LEFT JOIN ASSOCIER ass ON ep.numepr = ass.numepr
+LEFT JOIN discipline dp ON ass.cddiscip = dp.cddiscip
+WHERE tp.libtpsite LIKE 'Espace urbain%'
+ORDER BY st.nomsite, dp.libdiscipfr;
+
+/**R4,Version 1**/
+SELECT nomath||' '||pnomath, ep.cddiscip AS Discipline, cdpays AS pays repr, cdnation AS nationalite
+FROM ATHLETE ath JOIN PARTICIPATIONJO pa ON ath.numath = pa.numath
+JOIN EPREUVE ep ON pa.numepr = ep.numepr
+WHERE CDPAYS != CDNATION;
+
+--V2
+SELECT a.nomath || ' ' || a.pnomath , e.cddiscip AS Discipline
+FROM EPREUVE e
+JOIN PARTICIPATIONJO p ON e.numepr = p.numepr
+JOIN ATHLETE a ON p.numath = a.numath
+WHERE a.numath IN (
+    SELECT numath FROM ATHLETE WHERE CDPAYS != CDNATION
+);
+
+--v3
+
+/**R5,**/
+
+/******B*****/
+--nombre de sites situés dans le département dont le code est 42
+SELECT COUNT(CDSITE)
+FROM SITE st JOIN DEPARTEMENT dpt ON st.cdDpt = dpt.cdDpt
+WHERE st.cdDpt = (SELECT CDDPT
+                  FROM SITE
+                  WHERE CDDPT LIKE '42');
+
+--retourne les disciplines où le tarif des épreuves est au-dessus de la moyenne et affiche le nombre d’épreuves correspondantes
+SELECT ep.cddiscip, COUNT(*) AS nbEpreuves
+FROM EPREUVE ep
+WHERE ep.cddiscip IS NOT NULL
+AND ep.tarif > (SELECT AVG(tarif) FROM EPREUVE WHERE tarif IS NOT NULL)
+GROUP BY ep.cddiscip;
+
+/**calcule la recette totale des billets vendus pour chaque discipline et site
+(même les épreuves sans achats) dont le tarif est entre 20 et 50**/
+SELECT ep.cddiscip, st.nomSite, SUM(ac.nbBil * ep.tarif) AS recetteTotale
+FROM EPREUVE ep
+LEFT JOIN SITE st ON ep.cdSite = st.cdSite
+LEFT JOIN ACHAT ac ON ep.numEpr = ac.numEpr
+WHERE ep.tarif BETWEEN 20 AND 50
+GROUP BY ep.cddiscip, st.nomSite;
+
+/** liste des pays, des sites, et du total de billets vendus
+en groupant par ceux ayant plus de 10 billets vendus**/
+SELECT p.nomFr AS nomPays, st.nomSite, SUM(ac.nbBil) AS totalBilletsVendus
+FROM PAYS p
+JOIN PERSONNE pe ON p.cdPays = pe.cdPays
+JOIN ACHAT ac ON pe.numPers = ac.numPers
+JOIN SITE st ON ac.cdSite = st.cdSite
+GROUP BY p.nomFr, st.nomSite
+HAVING SUM(ac.nbBil) > 10;
+
+
+/**PRIVILEGES**/
+grant UPDATE (nbBil, nbBilTR, dateAchat, modeReglt)
+on "MEHE0005"."ACHAT" to "DJO-0001" with grant option;
+
+CREATE VIEW EPREUVE_AOUT_2024_DPT_36_LIMITEE AS
+SELECT cdSite, numEpr, nomEpr, dateDeb, dateFin, phase
+FROM EPREUVE
+WHERE dateDeb BETWEEN TO_DATE('2024-08-01', 'YYYY-MM-DD')
+AND TO_DATE('2024-08-31', 'YYYY-MM-DD')
+AND cdSite IN (SELECT cdSite FROM SITE WHERE cdDpt = '36');
+
+
+GRANT INSERT, UPDATE (cdSite, numEpr, nomEpr, dateDeb, dateFin,phase)
+ON "MEHE0005"."EPREUVE_AOUT_2024_DPT_36_LIMITEE"
+TO "DJO-0001" with grant option;
+
+/**Requêtes du binôme**/
+--Sur EPREUVE
+/*UPDATE MEHE0005.EPREUVE_AOUT_2024_DPT_36_LIMITEE
+SET dateDeb = dateDeb + 30,
+    dateFin = dateFin + 30
+WHERE nomEpr = 'SKEET MEN'
+AND phase LIKE '%FINAL%';*/
+
+--Sur ACHAT
+/*DELETE FROM ACHAT
+WHERE dateAchat > (SELECT dateFin FROM EPREUVE 
+                   WHERE ACHAT.numEpr = EPREUVE.numEpr);*/
+
+
+
+
+
+
+
+
