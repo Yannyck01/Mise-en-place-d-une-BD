@@ -506,14 +506,14 @@ WHERE ep.tarif BETWEEN 20 AND 50
 GROUP BY ep.cddiscip, st.nomSite;
 
 /** liste des pays, des sites, et du total de billets vendus
-en groupant par ceux ayant plus de 10 billets vendus**/
+en groupant par ceux ayant plus de 3 billets vendus**/
 SELECT p.nomFr AS nomPays, st.nomSite, SUM(ac.nbBil) AS totalBilletsVendus
 FROM PAYS p
 JOIN PERSONNE pe ON p.cdPays = pe.cdPays
 JOIN ACHAT ac ON pe.numPers = ac.numPers
 JOIN SITE st ON ac.cdSite = st.cdSite
 GROUP BY p.nomFr, st.nomSite
-HAVING SUM(ac.nbBil) > 10;
+HAVING SUM(ac.nbBil) > 3;
 
 /**Division, athlètes qui ont participé à toutes 
 les épreuves du département 36 en août 2024
