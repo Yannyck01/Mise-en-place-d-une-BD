@@ -448,16 +448,20 @@ LEFT JOIN discipline dp ON ass.cddiscip = dp.cddiscip
 WHERE tp.libtpsite LIKE 'Espace urbain%'
 ORDER BY st.nomsite, dp.libdiscipfr;
 
-/**R4,Version 1**/
-SELECT nomath||' '||pnomath, ep.cddiscip AS Discipline, cdpays AS pays repr, cdnation AS nationalite
-FROM ATHLETE ath JOIN PARTICIPATIONJO pa ON ath.numath = pa.numath
-JOIN EPREUVE ep ON pa.numepr = ep.numepr
-WHERE CDPAYS != CDNATION;
+/**R4,Version 1, 50 lignes**/
+SELECT ath.nomath || ' ' || ath.pnomath AS NomAthlete, 
+       ep.cddiscip AS Discipline, 
+       ath.cdpays AS PaysRepr, 
+       ath.cdnation AS Nationalite
+FROM ATHLETE ath 
+JOIN PARTICIPATION pa ON ath.numath = pa.numath 
+JOIN EPREUVE ep ON pa.numepr = ep.numepr 
+WHERE ath.CDPAYS != ath.CDNATION;
 
 --V2
 SELECT a.nomath || ' ' || a.pnomath , e.cddiscip AS Discipline
 FROM EPREUVE e
-JOIN PARTICIPATIONJO p ON e.numepr = p.numepr
+JOIN PARTICIPATION p ON e.numepr = p.numepr
 JOIN ATHLETE a ON p.numath = a.numath
 WHERE a.numath IN (
     SELECT numath FROM ATHLETE WHERE CDPAYS != CDNATION
@@ -466,6 +470,16 @@ WHERE a.numath IN (
 --v3
 
 /**R5,**/
+SELECT UPPER(nomath)||' '||ath.pnomath AS ATHLETE, 
+nomPers||' '||pnomPers AS SPECTATEUR, EXTRACT(YEAR FROM pe.dateNais) AS "Année de naissance"
+FROM ATHLETE ath
+JOIN PAYS pa ON ath.cdPays = pa.cdPays
+JOIN PERSONNE pe ON pa.cdPays = pe.cdpays
+WHERE ath.CDPAYS LIKE '%FRA%'AND pe.CDPAYS LIKE 'FRA'
+AND ath.dateNais < TO_DATE('1985-10-05', 'YYYY-MM-DD')
+AND pe.datenais < TO_DATE('1985-10-05', 'YYYY-MM-DD');
+
+
 
 /******B*****/
 --nombre de sites situés dans le département dont le code est 42
@@ -501,7 +515,20 @@ JOIN SITE st ON ac.cdSite = st.cdSite
 GROUP BY p.nomFr, st.nomSite
 HAVING SUM(ac.nbBil) > 10;
 
-
+/**Division, athlètes qui ont participé à toutes 
+les épreuves du département 36 en août 2024
+**/
+SELECT ath.numAth, UPPER(ath.nomAth) || ' ' || UPPER(ath.pnomAth) AS "Nom-Prénom"
+FROM ATHLETE ath
+WHERE NOT EXISTS (
+    SELECT ep.numEpr FROM EPREUVE ep
+    WHERE ep.cdSite IN (SELECT cdSite FROM SITE WHERE cdDpt = '36')
+    AND ep.dateDeb BETWEEN TO_DATE('2024-08-01', 'YYYY-MM-DD')
+    AND TO_DATE('2024-08-31', 'YYYY-MM-DD')
+    AND ep.numEpr NOT IN (
+        SELECT pa.numEpr FROM PARTICIPATION pa WHERE pa.numAth = ath.numAth
+    )
+);
 /**PRIVILEGES**/
 grant UPDATE (nbBil, nbBilTR, dateAchat, modeReglt)
 on "MEHE0005"."ACHAT" to "DJO-0001" with grant option;
