@@ -448,7 +448,7 @@ LEFT JOIN discipline dp ON ass.cddiscip = dp.cddiscip
 WHERE tp.libtpsite LIKE 'Espace urbain%'
 ORDER BY st.nomsite, dp.libdiscipfr;
 
-/**R4,Version 1, 50 lignes**/
+/**R4,Version 1, 138 lignes**/
 SELECT ath.nomath || ' ' || ath.pnomath AS NomAthlete, 
        ep.cddiscip AS Discipline, 
        ath.cdpays AS PaysRepr, 
@@ -482,10 +482,10 @@ AND pe.datenais < TO_DATE('1985-10-05', 'YYYY-MM-DD');
 
 
 /******B*****/
---nombre de sites situés dans le département dont le code est 75
+--nombre de sites situés dans le département dont le code est 06
 SELECT COUNT(*) AS "Nombre de sites"
 FROM SITE
-WHERE cdDpt = (SELECT cdDpt FROM DEPARTEMENT WHERE cdDpt = '75');
+WHERE cdDpt = (SELECT cdDpt FROM DEPARTEMENT WHERE cdDpt = '06');
 
 --retourne les disciplines où le tarif des épreuves est au-dessus de la moyenne et affiche le nombre d’épreuves correspondantes
 SELECT ep.cddiscip, COUNT(*) AS nbEpreuves
