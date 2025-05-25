@@ -482,12 +482,10 @@ AND pe.datenais < TO_DATE('1985-10-05', 'YYYY-MM-DD');
 
 
 /******B*****/
---nombre de sites situés dans le département dont le code est 42
-SELECT COUNT(CDSITE)
-FROM SITE st JOIN DEPARTEMENT dpt ON st.cdDpt = dpt.cdDpt
-WHERE st.cdDpt = (SELECT CDDPT
-                  FROM SITE
-                  WHERE CDDPT LIKE '42');
+--nombre de sites situés dans le département dont le code est 75
+SELECT COUNT(*) AS "Nombre de sites"
+FROM SITE
+WHERE cdDpt = (SELECT cdDpt FROM DEPARTEMENT WHERE cdDpt = '75');
 
 --retourne les disciplines où le tarif des épreuves est au-dessus de la moyenne et affiche le nombre d’épreuves correspondantes
 SELECT ep.cddiscip, COUNT(*) AS nbEpreuves
